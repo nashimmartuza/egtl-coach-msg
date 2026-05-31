@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coach Message Generator — Evergreen Transport</title>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&family=Noto+Sans+Bengali:wght@400;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #00A850;
+    --green-shadow: #bdf9c5;
+    --navy: #17195F;
+    --navy-light: #2a2d7a;
+    --white: #ffffff;
+    --off-white: #f4fdf7;
+    --gray: #e8f5ee;
+    --text-dark: #0d1a12;
+    --text-mid: #3a4a3f;
+    --accent: #FFD700;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans Bengali', sans-serif;
+    background: var(--navy);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 60px 0;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,168,80,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,168,80,0.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    width: 100%;
+    background: linear-gradient(135deg, #0a0c2e 0%, #17195F 50%, #1e2070 100%);
+    border-bottom: 3px solid var(--green);
+    padding: 18px 40px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+    z-index: 10;
+    box-shadow: 0 4px 32px rgba(0,0,0,0.5);
+  }
+
+  .header-text { display: flex; flex-direction: column; gap: 2px; }
+  .header-text h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px; font-weight: 700;
+    color: rgba(255,255,255,0.85);
+    letter-spacing: 1.5px; line-height: 1.1;
+    text-transform: uppercase;
+  }
+  .header-text p { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; letter-spacing: 0.3px; }
+  .header-tag {
+    margin-left: auto;
+    background: rgba(0,168,80,0.15);
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 1.5px;
+    padding: 5px 14px;
+    border-radius: 20px;
+  }
+
+  main {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 900px;
+    padding: 36px 20px 0;
+    display: flex; flex-direction: column; gap: 24px;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(0,168,80,0.2);
+    border-radius: 18px; padding: 28px;
+    backdrop-filter: blur(10px);
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: rgba(0,168,80,0.45); }
+
+  .card-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px; font-weight: 600;
+    letter-spacing: 2px; color: var(--green);
+    text-transform: uppercase; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title::after { content: ''; flex: 1; height: 1px; background: rgba(0,168,80,0.25); }
+
+  .coach-entries { display: flex; flex-direction: column; gap: 16px; }
+
+  /* ── Each Coach Block ── */
+  .coach-block {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 16px;
+    animation: slideIn 0.25s ease;
+    transition: border-color 0.2s;
+  }
+  .coach-block:hover { border-color: rgba(0,168,80,0.3); }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .coach-main-row {
+    display: grid;
+    grid-template-columns: 130px 1fr 160px 160px auto;
+    gap: 10px;
+    align-items: end;
+  }
+
+  /* ── Boarding Points Section ── */
+  .boarding-section {
+    margin-top: 12px;
+    border-top: 1px solid rgba(0,168,80,0.15);
+    padding-top: 12px;
+  }
+
+  .boarding-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .boarding-label {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 1.5px; color: rgba(255,255,255,0.35);
+    text-transform: uppercase;
+  }
+  .add-boarding-btn {
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px dashed rgba(0,168,80,0.4);
+    background: transparent;
+    color: var(--green);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 12px; font-weight: 600; letter-spacing: 1px;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .add-boarding-btn:hover { border-color: var(--green); background: rgba(0,168,80,0.08); }
+
+  .boarding-rows { display: flex; flex-direction: column; gap: 8px; }
+
+  .boarding-row {
+    display: grid;
+    grid-template-columns: 1fr 140px auto;
+    gap: 8px; align-items: end;
+    animation: slideIn 0.2s ease;
+  }
+
+  /* ── Searchable Dropdown ── */
+  .search-select-wrap {
+    position: relative;
+  }
+  .search-input {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    color: var(--white);
+    font-family: 'Noto Sans Bengali', sans-serif;
+    font-size: 13.5px;
+    padding: 9px 32px 9px 12px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.18s, box-shadow 0.18s;
+    cursor: pointer;
+  }
+  .search-input:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(0,168,80,0.15);
+  }
+  .search-input::placeholder { color: rgba(255,255,255,0.3); }
+
+  .dropdown-arrow {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    color: rgba(255,255,255,0.35); font-size: 11px; pointer-events: none;
+    transition: transform 0.15s;
+  }
+  .search-select-wrap.open .dropdown-arrow { transform: translateY(-50%) rotate(180deg); }
+
+  .dropdown-list {
+    display: none;
+    position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+    background: #1a1d60;
+    border: 1px solid rgba(0,168,80,0.4);
+    border-radius: 10px;
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 100;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+  .search-select-wrap.open .dropdown-list { display: block; }
+
+  .dropdown-list::-webkit-scrollbar { width: 4px; }
+  .dropdown-list::-webkit-scrollbar-track { background: transparent; }
+  .dropdown-list::-webkit-scrollbar-thumb { background: rgba(0,168,80,0.4); border-radius: 2px; }
+
+  .dropdown-search {
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    position: sticky; top: 0;
+    background: #1a1d60;
+    z-index: 1;
+  }
+  .dropdown-search input {
+    width: 100%;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    color: var(--white);
+    font-family: 'Noto Sans Bengali', sans-serif;
+    font-size: 12.5px;
+    padding: 6px 10px;
+    outline: none;
+  }
+  .dropdown-search input:focus { border-color: var(--green); }
+  .dropdown-search input::placeholder { color: rgba(255,255,255,0.3); font-size: 12px; }
+
+  .dropdown-option {
+    padding: 9px 14px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+    cursor: pointer;
+    transition: all 0.12s;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .dropdown-option:hover { background: rgba(0,168,80,0.15); color: white; }
+  .dropdown-option.selected { background: rgba(0,168,80,0.2); color: var(--green); font-weight: 600; }
+  .dropdown-option.no-result { color: rgba(255,255,255,0.3); cursor: default; font-style: italic; padding: 12px 14px; }
+
+  /* ── Standard inputs ── */
+  input[type="text"], input[type="date"], input[type="time"] {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    color: var(--white);
+    font-family: 'Noto Sans Bengali', sans-serif;
+    font-size: 13.5px;
+    padding: 9px 12px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.18s, box-shadow 0.18s;
+  }
+  input[type="text"]:focus, input[type="date"]:focus, input[type="time"]:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(0,168,80,0.15);
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(1) opacity(0.5); cursor: pointer;
+  }
+
+  .coach-num-field {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 17px; font-weight: 700;
+    letter-spacing: 1px; text-align: center;
+  }
+
+  .remove-btn {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,80,80,0.3);
+    background: rgba(255,80,80,0.07);
+    color: rgba(255,100,100,0.7);
+    font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; flex-shrink: 0;
+  }
+  .remove-btn:hover { background: rgba(255,80,80,0.2); color: #ff6060; border-color: rgba(255,80,80,0.6); }
+
+  .remove-bp-btn {
+    width: 28px; height: 34px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,80,80,0.25);
+    background: rgba(255,80,80,0.05);
+    color: rgba(255,100,100,0.5);
+    font-size: 13px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; flex-shrink: 0;
+  }
+  .remove-bp-btn:hover { background: rgba(255,80,80,0.18); color: #ff6060; }
+
+  .add-coach-btn {
+    width: 100%; padding: 13px;
+    border-radius: 10px;
+    border: 1.5px dashed rgba(0,168,80,0.35);
+    background: transparent; color: var(--green);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px; font-weight: 600; letter-spacing: 1px;
+    cursor: pointer; transition: all 0.18s; margin-top: 4px;
+  }
+  .add-coach-btn:hover { border-color: var(--green); background: rgba(0,168,80,0.08); }
+
+  .generate-btn {
+    width: 100%; padding: 18px;
+    border-radius: 14px; border: none;
+    background: linear-gradient(135deg, var(--green) 0%, #00c45e 100%);
+    color: var(--white);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px; font-weight: 700; letter-spacing: 2px;
+    cursor: pointer; transition: all 0.2s;
+    box-shadow: 0 4px 24px rgba(0,168,80,0.35);
+    text-transform: uppercase;
+  }
+  .generate-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,168,80,0.5), 0 0 0 6px rgba(0,168,80,0.1);
+  }
+  .generate-btn:active { transform: translateY(0); }
+
+  .output-card { display: none; }
+  .output-card.visible { display: block; }
+
+  .output-box {
+    background: var(--off-white);
+    border-radius: 14px; padding: 26px 28px;
+    color: var(--text-dark);
+    font-family: 'Noto Sans Bengali', sans-serif;
+    font-size: 15px; line-height: 1.85;
+    white-space: pre-wrap; word-break: break-word;
+    border: 1px solid var(--green-shadow);
+  }
+
+  .output-actions { display: flex; gap: 10px; margin-top: 16px; }
+
+  .copy-btn, .reset-btn {
+    flex: 1; padding: 13px; border-radius: 10px; border: none;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px; font-weight: 600; letter-spacing: 1px;
+    cursor: pointer; transition: all 0.18s;
+  }
+  .copy-btn { background: var(--green); color: white; }
+  .copy-btn:hover { background: #009445; }
+  .copy-btn.copied { background: var(--navy); }
+  .reset-btn {
+    background: rgba(255,255,255,0.07);
+    color: rgba(255,255,255,0.7);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .reset-btn:hover { background: rgba(255,255,255,0.12); color: white; }
+
+  .field-group { display: flex; flex-direction: column; gap: 4px; }
+  .field-lbl {
+    font-size: 10.5px; color: rgba(255,255,255,0.35);
+    letter-spacing: 0.8px; text-transform: uppercase;
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  .validation-msg {
+    color: #ff7070; font-size: 12px; margin-top: 8px; display: none;
+  }
+
+  @media (max-width: 680px) {
+    .coach-main-row { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto; align-items: start; }
+    .boarding-row { grid-template-columns: 1fr auto auto; }
+    header { padding: 14px 16px; gap: 12px; }
+    .header-tag { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-text">
+    <h1>EVERGREEN TRANSPORT LTD.</h1>
+    <p>19, Baitul Aman Masjid Market, Arambag Mor, Motijheel, Dhaka-1000</p>
+  </div>
+  <span class="header-tag">BY NASHIM MARTUZA</span>
+</header>
+
+<main>
+
+  <div class="card">
+    <div class="card-title">🚌 কোচ এন্ট্রি</div>
+    <div class="coach-entries" id="coachEntries"></div>
+    <button class="add-coach-btn" onclick="addCoachBlock()">＋ নতুন কোচ যোগ করুন</button>
+    <div class="validation-msg" id="validationMsg"></div>
+  </div>
+
+  <button class="generate-btn" onclick="generateMessage()">📢 মেসেজ জেনারেট করুন</button>
+
+  <div class="card output-card" id="outputCard">
+    <div class="card-title">📋 জেনারেটেড মেসেজ</div>
+    <div class="output-box" id="outputBox"></div>
+    <div class="output-actions">
+      <button class="copy-btn" id="copyBtn" onclick="copyMessage()">📋 কপি করুন</button>
+      <button class="reset-btn" onclick="resetAll()">🔄 রিসেট</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const ROUTES = [
+  "Dhaka - Cox's Bazar","Dhaka - Chapai","Dhaka - Rajshahi","Dhaka - Rangpur",
+  "Dhaka - Saidpur","Dhaka - Naogaon","Dhaka - Thakurgaon","Chapai - Dhaka",
+  "Chapai - Cox's Bazar","Chapai - Chittagong","Chapai - Rangamati",
+  "Rajshahi - Dhaka","Cox's Bazar - Dhaka","Cox's Bazar - Chapai",
+  "Cox's Bazar - Rangpur","Cox's Bazar - Saidpur","Cox's Bazar - Thakurgaon",
+  "Cox's Bazar - Naogaon","Cox's Bazar - Bogura","Chittagong - Dhaka",
+  "Chittagong - Chapai","Chittagong - Rajshahi","Chittagong - Thakurgaon",
+  "Chittagong - Rangpur","Chittagong - Saidpur","Saidpur - Dhaka",
+  "Saidpur - Chittagong","Saidpur - Cox's Bazar","Rangpur - Dhaka",
+  "Rangpur - Chittagong","Rangpur - Cox's Bazar","Naogaon - Dhaka",
+  "Naogaon - Chittagong","Naogaon - Cox's Bazar","Bogura - Dhaka",
+  "Bogura - Chittagong","Bogura - Cox's Bazar","Thakurgaon - Dhaka",
+  "Thakurgaon - Chittagong","Thakurgaon - Cox's Bazar","Rangamati - Dhaka",
+];
+
+const BOARDING_POINTS = [
+"A. K. Khan",
+"Abdullahpur",
+"Arambag",
+"Bogura",
+"Chapai Nawabganj",
+"Cox's Bazar",
+"Dampara",
+"Dinajpur",
+"Gabtoli",
+"Kallyanpur",
+"Naogaon",
+"Natore",
+"Palashbari",
+"Panthapath",
+"Rajshahi",
+"Rangamati",
+"Rangpur",
+"Saidpur",
+"Sirajganj",
+"Thakurgaon",
+];
+
+let blockCount = 0;
+
+function getToday() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function formatDate(s) {
+  if (!s) return '';
+  const [y,m,d] = s.split('-');
+  return `${d}-${m}-${y}`;
+}
+
+function formatTime(s) {
+  if (!s) return '';
+  let [h,m] = s.split(':');
+  h = parseInt(h);
+  const ap = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${String(h).padStart(2,'0')}:${m} ${ap}`;
+}
+
+/* ── Searchable dropdown factory ── */
+function buildDropdown(id, items, placeholder) {
+  const wrap = document.createElement('div');
+  wrap.className = 'search-select-wrap';
+  wrap.id = `wrap_${id}`;
+
+  wrap.innerHTML = `
+    <input type="text" class="search-input" id="display_${id}"
+      placeholder="${placeholder}" readonly autocomplete="off" />
+    <span class="dropdown-arrow">▾</span>
+    <div class="dropdown-list" id="list_${id}">
+      <div class="dropdown-search"><input type="text" placeholder="🔍 খুঁজুন..." id="search_${id}" /></div>
+      <div id="options_${id}"></div>
+    </div>
+    <input type="hidden" id="val_${id}" />
+  `;
+
+  // populate options
+  const renderOptions = (filter) => {
+    const cont = wrap.querySelector(`#options_${id}`);
+    const lower = filter.toLowerCase();
+    const filtered = items.filter(i => i.toLowerCase().includes(lower));
+    const toShow = filtered.slice(0, 10);
+    if (toShow.length === 0) {
+      cont.innerHTML = `<div class="dropdown-option no-result">কোনো ফলাফল নেই</div>`;
+      return;
+    }
+    const remaining = filtered.length - toShow.length;
+    cont.innerHTML = toShow.map(i =>
+      `<div class="dropdown-option" data-val="${i}">${i}</div>`
+    ).join('') + (remaining > 0
+      ? `<div class="dropdown-option no-result">আরও ${remaining}টি… (খুঁজুন)</div>` : '');
+
+    cont.querySelectorAll('.dropdown-option[data-val]').forEach(opt => {
+      opt.addEventListener('click', () => {
+        wrap.querySelector(`#display_${id}`).value = opt.dataset.val;
+        wrap.querySelector(`#val_${id}`).value = opt.dataset.val;
+        // mark selected
+        cont.querySelectorAll('.dropdown-option').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        closeDropdown(wrap);
+      });
+    });
+  };
+
+  renderOptions('');
+
+  // toggle open
+  wrap.querySelector(`#display_${id}`).addEventListener('click', (e) => {
+    e.stopPropagation();
+    const wasOpen = wrap.classList.contains('open');
+    closeAllDropdowns();
+    if (!wasOpen) {
+      wrap.classList.add('open');
+      wrap.querySelector(`#search_${id}`).focus();
+    }
+  });
+
+  wrap.querySelector(`#search_${id}`).addEventListener('input', (e) => {
+    renderOptions(e.target.value);
+  });
+
+  wrap.querySelector(`#search_${id}`).addEventListener('click', e => e.stopPropagation());
+
+  return wrap;
+}
+
+function closeDropdown(wrap) {
+  wrap.classList.remove('open');
+  const searchInput = wrap.querySelector('input[type="text"]:not(.search-input)');
+  if (searchInput) searchInput.value = '';
+}
+
+function closeAllDropdowns() {
+  document.querySelectorAll('.search-select-wrap.open').forEach(w => {
+    w.classList.remove('open');
+  });
+}
+
+document.addEventListener('click', closeAllDropdowns);
+
+/* ── Coach Block ── */
+function addCoachBlock() {
+  blockCount++;
+  const bid = `block_${Date.now()}`;
+  const block = document.createElement('div');
+  block.className = 'coach-block';
+  block.id = bid;
+
+  // Main row
+  const mainRow = document.createElement('div');
+  mainRow.className = 'coach-main-row';
+
+  // Coach number
+  const numGroup = document.createElement('div');
+  numGroup.className = 'field-group';
+  numGroup.innerHTML = `<span class="field-lbl">কোচ নম্বর</span>
+    <input type="text" class="coach-num-field" placeholder="যেমন: 0701" maxlength="6" data-role="coachnum" />`;
+
+  // Route dropdown
+  const routeGroup = document.createElement('div');
+  routeGroup.className = 'field-group';
+  routeGroup.innerHTML = `<span class="field-lbl">রুট</span>`;
+  const routeDd = buildDropdown(`route_${bid}`, ROUTES, 'রুট বেছে নিন');
+  routeGroup.appendChild(routeDd);
+
+  // Date
+  const dateGroup = document.createElement('div');
+  dateGroup.className = 'field-group';
+  dateGroup.innerHTML = `<span class="field-lbl">তারিখ</span>
+    <input type="date" value="${getToday()}" data-role="date" />`;
+
+  // Time
+  const timeGroup = document.createElement('div');
+  timeGroup.className = 'field-group';
+  timeGroup.innerHTML = `<span class="field-lbl">সময়</span>
+    <input type="time" data-role="time" />`;
+
+  // Remove
+  const removeBtn = document.createElement('button');
+  removeBtn.className = 'remove-btn';
+  removeBtn.title = 'সরিয়ে দিন';
+  removeBtn.innerHTML = '✕';
+  removeBtn.onclick = () => {
+    block.style.opacity = '0';
+    block.style.transform = 'translateX(20px)';
+    block.style.transition = 'all 0.2s';
+    setTimeout(() => block.remove(), 200);
+  };
+
+  mainRow.append(numGroup, routeGroup, dateGroup, timeGroup, removeBtn);
+
+  // Boarding Points section
+  const bpSection = document.createElement('div');
+  bpSection.className = 'boarding-section';
+  bpSection.innerHTML = `
+    <div class="boarding-header">
+      <span class="boarding-label">📍 বোর্ডিং পয়েন্ট</span>
+      <button class="add-boarding-btn" data-bid="${bid}">＋ যোগ করুন</button>
+    </div>
+    <div class="boarding-rows" id="bprows_${bid}"></div>
+  `;
+
+  bpSection.querySelector('.add-boarding-btn').addEventListener('click', () => {
+    addBoardingRow(bid);
+  });
+
+  block.append(mainRow, bpSection);
+  document.getElementById('coachEntries').appendChild(block);
+}
+
+function addBoardingRow(bid) {
+  const container = document.getElementById(`bprows_${bid}`);
+  const rid = `bp_${Date.now()}`;
+  const row = document.createElement('div');
+  row.className = 'boarding-row';
+  row.id = rid;
+
+  const bpGroup = document.createElement('div');
+  bpGroup.className = 'field-group';
+  bpGroup.innerHTML = `<span class="field-lbl">বোর্ডিং পয়েন্ট</span>`;
+  const bpDd = buildDropdown(`bploc_${rid}`, BOARDING_POINTS, 'স্থান বেছে নিন');
+  bpGroup.appendChild(bpDd);
+
+  const timeGroup = document.createElement('div');
+  timeGroup.className = 'field-group';
+  timeGroup.innerHTML = `<span class="field-lbl">সময়</span>
+    <input type="time" data-role="bptime" />`;
+
+  const removeBtn = document.createElement('button');
+  removeBtn.className = 'remove-bp-btn';
+  removeBtn.innerHTML = '✕';
+  removeBtn.onclick = () => {
+    row.style.opacity = '0';
+    row.style.transition = 'opacity 0.15s';
+    setTimeout(() => row.remove(), 150);
+  };
+
+  row.append(bpGroup, timeGroup, removeBtn);
+  container.appendChild(row);
+}
+
+/* ── Generate ── */
+function generateMessage() {
+  const blocks = document.querySelectorAll('.coach-block');
+  const valMsg = document.getElementById('validationMsg');
+
+  if (blocks.length === 0) {
+    valMsg.style.display = 'block';
+    valMsg.textContent = 'অন্তত একটি কোচ এন্ট্রি যোগ করুন।';
+    return;
+  }
+
+  let coaches = [];
+  let valid = true;
+
+  blocks.forEach(block => {
+    const bid = block.id;
+    const coachNum = block.querySelector('[data-role="coachnum"]').value.trim();
+    const route = block.querySelector(`#val_route_${bid}`)?.value || '';
+    const date = block.querySelector('[data-role="date"]').value;
+    const time = block.querySelector('[data-role="time"]').value;
+
+    if (!coachNum || !route || !date) { valid = false; return; }
+
+    // Boarding points
+    const bpRows = block.querySelectorAll('.boarding-row');
+    const boardingPoints = [];
+    bpRows.forEach(row => {
+      const rid = row.id;
+      const loc = row.querySelector(`#val_bploc_${rid}`)?.value || '';
+      const t = row.querySelector('[data-role="bptime"]').value;
+      if (loc) boardingPoints.push({ loc, time: t });
+    });
+
+    coaches.push({ coachNum, route, date, time, boardingPoints });
+  });
+
+  if (!valid) {
+    valMsg.style.display = 'block';
+    valMsg.textContent = 'কোচ নম্বর, রুট ও তারিখ পূরণ করুন।';
+    return;
+  }
+  valMsg.style.display = 'none';
+
+  const coachLines = coaches.map(c => {
+    const timePart = c.time ? ` | 🕒 ${formatTime(c.time)}` : '';
+    let line = `🚍 ${c.coachNum} | ${c.route}\n🗓️ ${formatDate(c.date)}${timePart}`;
+    if (c.boardingPoints.length > 0) {
+      const bpLines = c.boardingPoints.map(bp => {
+        const tStr = bp.time ? ` ${formatTime(bp.time)}` : '';
+        return `📍${bp.loc}:${tStr}`;
+      }).join('\n');
+      line += '\n' + bpLines;
+    }
+    return line;
+  }).join('\n\n');
+
+  const message =
+`📢 নতুন কোচ ওপেন সংক্রান্ত আপডেট,
+নিম্নোক্ত নতুন কোচগুলো ওপেন করা হয়েছে:
+
+${coachLines}
+
+সংশ্লিষ্ট সকলকে নিজ নিজ প্যানেল থেকে সময়সূচি এবং অন্যান্য প্রাসঙ্গিক তথ্য যাচাই করে প্রয়োজনীয় কার্যক্রম গ্রহণের জন্য অনুরোধ করা হলো।
+
+ধন্যবাদ।`;
+
+  document.getElementById('outputBox').textContent = message;
+  const card = document.getElementById('outputCard');
+  card.classList.add('visible');
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function copyMessage() {
+  const text = document.getElementById('outputBox').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✅ কপি হয়েছে!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '📋 কপি করুন'; btn.classList.remove('copied'); }, 2200);
+  });
+}
+
+function resetAll() {
+  document.getElementById('coachEntries').innerHTML = '';
+  document.getElementById('outputCard').classList.remove('visible');
+  document.getElementById('validationMsg').style.display = 'none';
+  blockCount = 0;
+}
+
+// Start with one row
+addCoachBlock();
+</script>
+</body>
+</html>
