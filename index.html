@@ -448,6 +448,7 @@ const BOARDING_POINTS = [
 "Rangpur",
 "Saidpur",
 "Sirajganj",
+"Thanthania",
 "Thakurgaon",
 ];
 
@@ -495,7 +496,7 @@ function buildDropdown(id, items, placeholder) {
     const cont = wrap.querySelector(`#options_${id}`);
     const lower = filter.toLowerCase();
     const filtered = items.filter(i => i.toLowerCase().includes(lower));
-    const toShow = filtered.slice(0, 10);
+    const toShow = filtered.slice(0, 15);
     if (toShow.length === 0) {
       cont.innerHTML = `<div class="dropdown-option no-result">কোনো ফলাফল নেই</div>`;
       return;
